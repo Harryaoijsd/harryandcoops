@@ -3,22 +3,32 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Date Thing</title>
+  <title>Harry & Cooper's Date Picker</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <main>
-    <h1>Date thing</h1>
-    <p class="subtitle">For when we can’t decide what to do.</p>
+  <main class="page">
+    <section class="hero">
+      <p class="eyebrow">Date ideas</p>
+      <h1>Harry & Cooper's Date Picker</h1>
 
-    <section class="box">
-      <p class="label">We are doing:</p>
-      <h2 id="selectedIdea">press the button then</h2>
-      <p id="commentary">no moaning if it picks something stupid</p>
+      <p class="subtitle">
+        Press the button when we can't decide what to do.
+      </p>
 
-      <div class="buttons">
-        <button id="pickButton">Pick one</button>
-        <button id="clearButton">Untick everything</button>
+      <div class="picker-card">
+        <p class="small-label">We are doing...</p>
+
+        <h2 id="selectedIdea">Press the button</h2>
+
+        <p id="commentary" class="commentary">
+          No arguing with the button.
+        </p>
+
+        <div class="button-row">
+          <button id="pickButton" class="main-button">Pick a date</button>
+          <button id="clearButton" class="secondary-button">Clear ticks</button>
+        </div>
       </div>
     </section>
 
@@ -26,26 +36,40 @@
       <input
         type="text"
         id="searchInput"
-        placeholder="search if you can be bothered"
+        placeholder="Search date ideas..."
+        autocomplete="off"
       />
 
       <select id="filterSelect">
-        <option value="all">all of them</option>
-        <option value="todo">not done</option>
-        <option value="done">done</option>
+        <option value="all">Show all</option>
+        <option value="todo">Not done yet</option>
+        <option value="done">Done</option>
       </select>
     </section>
 
-    <p class="counter">
-      Done:
-      <span id="doneCount">0</span>/<span id="totalCount">0</span>
-    </p>
+    <section class="stats">
+      <p>
+        Completed:
+        <strong><span id="doneCount">0</span></strong>
+        /
+        <strong><span id="totalCount">0</span></strong>
+        dates
+      </p>
+    </section>
 
-    <section>
-      <h2 class="list-title">The list</h2>
-      <div id="ideasList"></div>
+    <section class="list-section">
+      <h2>The list</h2>
+      <p class="list-intro">
+        Tick them off once we've done them.
+      </p>
+
+      <div id="ideasList" class="ideas-list"></div>
     </section>
   </main>
+
+  <footer>
+    <p>For when planning properly is too much effort.</p>
+  </footer>
 
   <script src="script.js"></script>
 </body>

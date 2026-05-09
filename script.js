@@ -54,26 +54,26 @@ const dateIdeas = [
 ];
 
 const comments = [
-  "fine i guess",
-  "could be worse",
-  "you picked this life",
-  "romance or whatever",
-  "no backing out now",
-  "take a coat probably",
-  "this is now legally binding",
-  "sounds expensive tbh",
-  "at least it gets us out the house",
-  "classic behaviour",
-  "not my fault if this is rubbish",
-  "go on then",
-  "probably need snacks",
-  "surprisingly wholesome",
-  "this’ll do",
-  "right then",
-  "pack the emergency haribo",
-  "someone is definitely getting annoyed in traffic",
-  "bit cute actually",
-  "alright calm down casanova"
+  "Sorted.",
+  "That'll do.",
+  "Could be worse.",
+  "Not a bad one.",
+  "Sounds alright.",
+  "Go on then.",
+  "This one.",
+  "Looks like that's the plan.",
+  "No backing out now.",
+  "Probably need to book it.",
+  "Check if it's open first.",
+  "Take a coat.",
+  "Might be decent.",
+  "This could actually be nice.",
+  "Simple enough.",
+  "Good choice.",
+  "There we go.",
+  "That saves deciding.",
+  "Easy.",
+  "Done."
 ];
 
 const selectedIdea = document.getElementById("selectedIdea");
@@ -86,142 +86,160 @@ const filterSelect = document.getElementById("filterSelect");
 const doneCount = document.getElementById("doneCount");
 const totalCount = document.getElementById("totalCount");
 
-const storageName = "dateThingDoneList";
+const STORAGE_KEY = "harry-cooper-date-picker-completed";
 
-let doneList = getDoneList();
+let completedIdeas = loadCompletedIdeas();
 
-function getDoneList() {
-  const saved = localStorage.getItem(storageName);
+function loadCompletedIdeas() {
+  const saved = localStorage.getItem(STORAGE_KEY);
 
-  if (saved) {
+  if (!saved) {
+    return [];
+  }
+
+  try {
     return JSON.parse(saved);
+  } catch (error) {
+    console.error("Could not load saved date ideas:", error);
+    return [];
   }
-
-  return [];
 }
 
-function saveDoneList() {
-  localStorage.setItem(storageName, JSON.stringify(doneList));
+function saveCompletedIdeas() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(completedIdeas));
 }
 
-function isDone(index) {
-  return doneList.includes(index);
+function isCompleted(index) {
+  return completedIdeas.includes(index);
 }
 
-function tickDate(index) {
-  if (isDone(index)) {
-    doneList = doneList.filter((item) => item !== index);
+function toggleCompleted(index) {
+  if (isCompleted(index)) {
+    completedIdeas = completedIdeas.filter((savedIndex) => savedIndex !== index);
   } else {
-    doneList.push(index);
+    completedIdeas.push(index);
   }
 
-  saveDoneList();
-  showList();
+  saveCompletedIdeas();
+  renderIdeas();
 }
 
-function pickDate() {
-  const notDone = [];
+function pickRandomIdea() {
+  const unfinishedIdeas = dateIdeas
+    .map((idea, index) => ({ idea, index }))
+    .filter((item) => !isCompleted(item.index));
 
-  for (let i = 0; i < dateIdeas.length; i++) {
-    if (!isDone(i)) {
-      notDone.push(i);
-    }
-  }
+  const ideasToPickFrom = unfinishedIdeas.length > 0
+    ? unfinishedIdeas
+    : dateIdeas.map((idea, index) => ({ idea, index }));
 
-  let listToUse = notDone;
+  const randomIndex = Math.floor(Math.random() * ideasToPickFrom.length);
+  const chosen = ideasToPickFrom[randomIndex];
 
-  if (listToUse.length === 0) {
-    listToUse = dateIdeas.map((idea, index) => index);
-  }
+  const commentIndex = Math.floor(Math.random() * comments.length);
+  const chosenComment = comments[commentIndex];
 
-  const randomPosition = Math.floor(Math.random() * listToUse.length);
-  const chosenIndex = listToUse[randomPosition];
+  selectedIdea.textContent = chosen.idea;
+  commentary.textContent = chosenComment;
 
-  selectedIdea.textContent = dateIdeas[chosenIndex];
-
-  const randomComment = Math.floor(Math.random() * comments.length);
-  commentary.textContent = comments[randomComment];
+  selectedIdea.classList.remove("pop");
+  void selectedIdea.offsetWidth;
+  selectedIdea.classList.add("pop");
 }
 
-function clearAll() {
-  const sure = confirm("actually untick everything?");
+function clearTicks() {
+  const confirmClear = confirm("Clear all completed ticks?");
 
-  if (!sure) {
-    commentary.textContent = "thought not";
+  if (!confirmClear) {
+    commentary.textContent = "Left them as they were.";
     return;
   }
 
-  doneList = [];
-  saveDoneList();
-  showList();
+  completedIdeas = [];
+  saveCompletedIdeas();
+  renderIdeas();
 
-  selectedIdea.textContent = "everything is unticked now";
-  commentary.textContent = "fresh start and that";
+  selectedIdea.textContent = "Ticks cleared.";
+  commentary.textContent = "Start again.";
 }
 
-function showList() {
-  ideasList.innerHTML = "";
-
-  const search = searchInput.value.toLowerCase();
+function getFilteredIdeas() {
+  const searchTerm = searchInput.value.trim().toLowerCase();
   const filter = filterSelect.value;
 
-  let shown = 0;
+  return dateIdeas
+    .map((idea, index) => ({ idea, index }))
+    .filter((item) => {
+      const matchesSearch = item.idea.toLowerCase().includes(searchTerm);
+      const completed = isCompleted(item.index);
 
-  for (let i = 0; i < dateIdeas.length; i++) {
-    const idea = dateIdeas[i];
-    const done = isDone(i);
+      if (filter === "done") {
+        return matchesSearch && completed;
+      }
 
-    if (!idea.toLowerCase().includes(search)) {
-      continue;
-    }
+      if (filter === "todo") {
+        return matchesSearch && !completed;
+      }
 
-    if (filter === "done" && !done) {
-      continue;
-    }
+      return matchesSearch;
+    });
+}
 
-    if (filter === "todo" && done) {
-      continue;
-    }
+function renderIdeas() {
+  ideasList.innerHTML = "";
 
-    shown++;
+  const filteredIdeas = getFilteredIdeas();
 
-    const row = document.createElement("label");
-    row.className = "idea";
+  if (filteredIdeas.length === 0) {
+    const noResults = document.createElement("div");
+    noResults.className = "no-results";
+    noResults.textContent = "Nothing found.";
+    ideasList.appendChild(noResults);
+  }
 
-    if (done) {
-      row.classList.add("done");
+  filteredIdeas.forEach((item) => {
+    const wrapper = document.createElement("label");
+    wrapper.className = "idea-item";
+
+    if (isCompleted(item.index)) {
+      wrapper.classList.add("done");
     }
 
     const checkbox = document.createElement("input");
     checkbox.type = "checkbox";
-    checkbox.checked = done;
+    checkbox.checked = isCompleted(item.index);
 
-    checkbox.addEventListener("change", function () {
-      tickDate(i);
+    checkbox.addEventListener("change", () => {
+      toggleCompleted(item.index);
     });
 
     const text = document.createElement("span");
-    text.innerHTML = `<span class="number">${i + 1}.</span> ${idea}`;
+    text.className = "idea-text";
 
-    row.appendChild(checkbox);
-    row.appendChild(text);
-    ideasList.appendChild(row);
-  }
+    const number = document.createElement("span");
+    number.className = "idea-number";
+    number.textContent = `${item.index + 1}.`;
 
-  if (shown === 0) {
-    const noResults = document.createElement("div");
-    noResults.className = "no-results";
-    noResults.textContent = "nothing there mate";
-    ideasList.appendChild(noResults);
-  }
+    text.appendChild(number);
+    text.appendChild(document.createTextNode(` ${item.idea}`));
 
-  doneCount.textContent = doneList.length;
+    wrapper.appendChild(checkbox);
+    wrapper.appendChild(text);
+
+    ideasList.appendChild(wrapper);
+  });
+
+  updateStats();
+}
+
+function updateStats() {
+  doneCount.textContent = completedIdeas.length;
   totalCount.textContent = dateIdeas.length;
 }
 
-pickButton.addEventListener("click", pickDate);
-clearButton.addEventListener("click", clearAll);
-searchInput.addEventListener("input", showList);
-filterSelect.addEventListener("change", showList);
+pickButton.addEventListener("click", pickRandomIdea);
+clearButton.addEventListener("click", clearTicks);
+searchInput.addEventListener("input", renderIdeas);
+filterSelect.addEventListener("change", renderIdeas);
 
-showList();
+renderIdeas();
