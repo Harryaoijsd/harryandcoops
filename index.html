@@ -3,32 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Harry & Cooper's Date Roulette</title>
+  <title>Date Thing</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <main class="page">
-    <section class="hero">
-      <p class="eyebrow">Officially Unofficial</p>
-      <h1>Harry & Cooper's Date Roulette</h1>
+  <main>
+    <h1>Date thing</h1>
+    <p class="subtitle">For when we can’t decide what to do.</p>
 
-      <p class="subtitle">
-        For when neither of us can make a decision, but somehow we’re still expected to have a lovely time.
-      </p>
+    <section class="box">
+      <p class="label">We are doing:</p>
+      <h2 id="selectedIdea">press the button then</h2>
+      <p id="commentary">no moaning if it picks something stupid</p>
 
-      <div class="picker-card">
-        <p class="small-label">The council of romance has chosen...</p>
-
-        <h2 id="selectedIdea">Press the button. Let chaos organise the relationship.</h2>
-
-        <p id="commentary" class="commentary">
-          No refunds. No dignity. Just vibes.
-        </p>
-
-        <div class="button-row">
-          <button id="pickButton" class="main-button">Pick a date idea</button>
-          <button id="clearButton" class="secondary-button">Clear the evidence</button>
-        </div>
+      <div class="buttons">
+        <button id="pickButton">Pick one</button>
+        <button id="clearButton">Untick everything</button>
       </div>
     </section>
 
@@ -36,40 +26,26 @@
       <input
         type="text"
         id="searchInput"
-        placeholder="Search the romantic nonsense..."
-        autocomplete="off"
+        placeholder="search if you can be bothered"
       />
 
       <select id="filterSelect">
-        <option value="all">Show the whole mess</option>
-        <option value="todo">Not done yet</option>
-        <option value="done">Done and survived</option>
+        <option value="all">all of them</option>
+        <option value="todo">not done</option>
+        <option value="done">done</option>
       </select>
     </section>
 
-    <section class="stats">
-      <p>
-        Completed:
-        <strong><span id="doneCount">0</span></strong>
-        /
-        <strong><span id="totalCount">0</span></strong>
-        dates
-      </p>
-    </section>
+    <p class="counter">
+      Done:
+      <span id="doneCount">0</span>/<span id="totalCount">0</span>
+    </p>
 
-    <section class="list-section">
-      <h2>The List of Questionable Romance</h2>
-      <p class="list-intro">
-        Tick them off like a pair of organised little legends.
-      </p>
-
-      <div id="ideasList" class="ideas-list"></div>
+    <section>
+      <h2 class="list-title">The list</h2>
+      <div id="ideasList"></div>
     </section>
   </main>
-
-  <footer>
-    <p>Made with love, poor planning, and probably a Greggs somewhere nearby.</p>
-  </footer>
 
   <script src="script.js"></script>
 </body>

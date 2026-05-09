@@ -53,27 +53,27 @@ const dateIdeas = [
   "Horse riding"
 ];
 
-const funnyComments = [
-  "Romance has spoken. Unfortunately.",
-  "Could be cute. Could be carnage.",
-  "A bold choice from the relationship goblin.",
-  "Pack snacks. Emotional and physical.",
-  "This is either adorable or a logistical nightmare.",
-  "Proper date behaviour. Very suspicious.",
-  "Someone’s probably driving. Someone’s probably complaining.",
-  "This has main-character energy and minor inconvenience energy.",
-  "Bring money, patience, and maybe a hoodie.",
-  "The vibes department has approved this one.",
-  "A classic. Or at least it will be after you survive it.",
-  "Off you pop, lovebirds.",
-  "There is no escape. Only romance.",
-  "This sounds like something you’ll either remember forever or never speak of again.",
-  "Cheap? Maybe. Memorable? Unfortunately, yes.",
-  "Relationship admin has selected today’s quest.",
-  "Very wholesome. Slightly chaotic. Good stuff.",
-  "Honestly, could be worse.",
-  "A fine day to embarrass yourselves together.",
-  "This is what happens when adults are left unsupervised."
+const comments = [
+  "fine i guess",
+  "could be worse",
+  "you picked this life",
+  "romance or whatever",
+  "no backing out now",
+  "take a coat probably",
+  "this is now legally binding",
+  "sounds expensive tbh",
+  "at least it gets us out the house",
+  "classic behaviour",
+  "not my fault if this is rubbish",
+  "go on then",
+  "probably need snacks",
+  "surprisingly wholesome",
+  "this’ll do",
+  "right then",
+  "pack the emergency haribo",
+  "someone is definitely getting annoyed in traffic",
+  "bit cute actually",
+  "alright calm down casanova"
 ];
 
 const selectedIdea = document.getElementById("selectedIdea");
@@ -86,162 +86,142 @@ const filterSelect = document.getElementById("filterSelect");
 const doneCount = document.getElementById("doneCount");
 const totalCount = document.getElementById("totalCount");
 
-const STORAGE_KEY = "harry-cooper-date-roulette-completed";
+const storageName = "dateThingDoneList";
 
-let completedIdeas = loadCompletedIdeas();
+let doneList = getDoneList();
 
-function loadCompletedIdeas() {
-  const saved = localStorage.getItem(STORAGE_KEY);
+function getDoneList() {
+  const saved = localStorage.getItem(storageName);
 
-  if (!saved) {
-    return [];
-  }
-
-  try {
+  if (saved) {
     return JSON.parse(saved);
-  } catch (error) {
-    console.error("Could not load saved date ideas:", error);
-    return [];
   }
+
+  return [];
 }
 
-function saveCompletedIdeas() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(completedIdeas));
+function saveDoneList() {
+  localStorage.setItem(storageName, JSON.stringify(doneList));
 }
 
-function isCompleted(index) {
-  return completedIdeas.includes(index);
+function isDone(index) {
+  return doneList.includes(index);
 }
 
-function toggleCompleted(index) {
-  if (isCompleted(index)) {
-    completedIdeas = completedIdeas.filter((savedIndex) => savedIndex !== index);
+function tickDate(index) {
+  if (isDone(index)) {
+    doneList = doneList.filter((item) => item !== index);
   } else {
-    completedIdeas.push(index);
+    doneList.push(index);
   }
 
-  saveCompletedIdeas();
-  renderIdeas();
+  saveDoneList();
+  showList();
 }
 
-function pickRandomIdea() {
-  const unfinishedIdeas = dateIdeas
-    .map((idea, index) => ({ idea, index }))
-    .filter((item) => !isCompleted(item.index));
+function pickDate() {
+  const notDone = [];
 
-  const ideasToPickFrom = unfinishedIdeas.length > 0
-    ? unfinishedIdeas
-    : dateIdeas.map((idea, index) => ({ idea, index }));
+  for (let i = 0; i < dateIdeas.length; i++) {
+    if (!isDone(i)) {
+      notDone.push(i);
+    }
+  }
 
-  const randomIndex = Math.floor(Math.random() * ideasToPickFrom.length);
-  const chosen = ideasToPickFrom[randomIndex];
+  let listToUse = notDone;
 
-  const commentIndex = Math.floor(Math.random() * funnyComments.length);
-  const chosenComment = funnyComments[commentIndex];
+  if (listToUse.length === 0) {
+    listToUse = dateIdeas.map((idea, index) => index);
+  }
 
-  selectedIdea.textContent = chosen.idea;
-  commentary.textContent = chosenComment;
+  const randomPosition = Math.floor(Math.random() * listToUse.length);
+  const chosenIndex = listToUse[randomPosition];
 
-  selectedIdea.classList.remove("pop");
-  void selectedIdea.offsetWidth;
-  selectedIdea.classList.add("pop");
+  selectedIdea.textContent = dateIdeas[chosenIndex];
+
+  const randomComment = Math.floor(Math.random() * comments.length);
+  commentary.textContent = comments[randomComment];
 }
 
-function clearTicks() {
-  const confirmClear = confirm(
-    "Clear all completed ticks? This will erase the sacred romantic paperwork."
-  );
+function clearAll() {
+  const sure = confirm("actually untick everything?");
 
-  if (!confirmClear) {
-    commentary.textContent = "Cowardice detected. The ticks remain.";
+  if (!sure) {
+    commentary.textContent = "thought not";
     return;
   }
 
-  completedIdeas = [];
-  saveCompletedIdeas();
-  renderIdeas();
+  doneList = [];
+  saveDoneList();
+  showList();
 
-  selectedIdea.textContent = "The evidence has been destroyed.";
-  commentary.textContent = "Fresh start. Same questionable decision making.";
+  selectedIdea.textContent = "everything is unticked now";
+  commentary.textContent = "fresh start and that";
 }
 
-function getFilteredIdeas() {
-  const searchTerm = searchInput.value.trim().toLowerCase();
-  const filter = filterSelect.value;
-
-  return dateIdeas
-    .map((idea, index) => ({ idea, index }))
-    .filter((item) => {
-      const matchesSearch = item.idea.toLowerCase().includes(searchTerm);
-      const completed = isCompleted(item.index);
-
-      if (filter === "done") {
-        return matchesSearch && completed;
-      }
-
-      if (filter === "todo") {
-        return matchesSearch && !completed;
-      }
-
-      return matchesSearch;
-    });
-}
-
-function renderIdeas() {
+function showList() {
   ideasList.innerHTML = "";
 
-  const filteredIdeas = getFilteredIdeas();
+  const search = searchInput.value.toLowerCase();
+  const filter = filterSelect.value;
 
-  if (filteredIdeas.length === 0) {
-    const noResults = document.createElement("div");
-    noResults.className = "no-results";
-    noResults.textContent = "Nothing found. Even romance is confused.";
-    ideasList.appendChild(noResults);
-  }
+  let shown = 0;
 
-  filteredIdeas.forEach((item) => {
-    const wrapper = document.createElement("label");
-    wrapper.className = "idea-item";
+  for (let i = 0; i < dateIdeas.length; i++) {
+    const idea = dateIdeas[i];
+    const done = isDone(i);
 
-    if (isCompleted(item.index)) {
-      wrapper.classList.add("done");
+    if (!idea.toLowerCase().includes(search)) {
+      continue;
+    }
+
+    if (filter === "done" && !done) {
+      continue;
+    }
+
+    if (filter === "todo" && done) {
+      continue;
+    }
+
+    shown++;
+
+    const row = document.createElement("label");
+    row.className = "idea";
+
+    if (done) {
+      row.classList.add("done");
     }
 
     const checkbox = document.createElement("input");
     checkbox.type = "checkbox";
-    checkbox.checked = isCompleted(item.index);
+    checkbox.checked = done;
 
-    checkbox.addEventListener("change", () => {
-      toggleCompleted(item.index);
+    checkbox.addEventListener("change", function () {
+      tickDate(i);
     });
 
     const text = document.createElement("span");
-    text.className = "idea-text";
+    text.innerHTML = `<span class="number">${i + 1}.</span> ${idea}`;
 
-    const number = document.createElement("span");
-    number.className = "idea-number";
-    number.textContent = `${item.index + 1}.`;
+    row.appendChild(checkbox);
+    row.appendChild(text);
+    ideasList.appendChild(row);
+  }
 
-    text.appendChild(number);
-    text.appendChild(document.createTextNode(` ${item.idea}`));
+  if (shown === 0) {
+    const noResults = document.createElement("div");
+    noResults.className = "no-results";
+    noResults.textContent = "nothing there mate";
+    ideasList.appendChild(noResults);
+  }
 
-    wrapper.appendChild(checkbox);
-    wrapper.appendChild(text);
-
-    ideasList.appendChild(wrapper);
-  });
-
-  updateStats();
-}
-
-function updateStats() {
-  doneCount.textContent = completedIdeas.length;
+  doneCount.textContent = doneList.length;
   totalCount.textContent = dateIdeas.length;
 }
 
-pickButton.addEventListener("click", pickRandomIdea);
-clearButton.addEventListener("click", clearTicks);
-searchInput.addEventListener("input", renderIdeas);
-filterSelect.addEventListener("change", renderIdeas);
+pickButton.addEventListener("click", pickDate);
+clearButton.addEventListener("click", clearAll);
+searchInput.addEventListener("input", showList);
+filterSelect.addEventListener("change", showList);
 
-renderIdeas();
+showList();
