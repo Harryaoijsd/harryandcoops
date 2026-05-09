@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Harry & Cooper's Date Roulette</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="page">
+    <section class="hero">
+      <p class="eyebrow">Officially Unofficial</p>
+      <h1>Harry & Cooper's Date Roulette</h1>
+
+      <p class="subtitle">
+        For when neither of us can make a decision, but somehow we’re still expected to have a lovely time.
+      </p>
+
+      <div class="picker-card">
+        <p class="small-label">The council of romance has chosen...</p>
+
+        <h2 id="selectedIdea">Press the button. Let chaos organise the relationship.</h2>
+
+        <p id="commentary" class="commentary">
+          No refunds. No dignity. Just vibes.
+        </p>
+
+        <div class="button-row">
+          <button id="pickButton" class="main-button">Pick a date idea</button>
+          <button id="clearButton" class="secondary-button">Clear the evidence</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="controls">
+      <input
+        type="text"
+        id="searchInput"
+        placeholder="Search the romantic nonsense..."
+        autocomplete="off"
+      />
+
+      <select id="filterSelect">
+        <option value="all">Show the whole mess</option>
+        <option value="todo">Not done yet</option>
+        <option value="done">Done and survived</option>
+      </select>
+    </section>
+
+    <section class="stats">
+      <p>
+        Completed:
+        <strong><span id="doneCount">0</span></strong>
+        /
+        <strong><span id="totalCount">0</span></strong>
+        dates
+      </p>
+    </section>
+
+    <section class="list-section">
+      <h2>The List of Questionable Romance</h2>
+      <p class="list-intro">
+        Tick them off like a pair of organised little legends.
+      </p>
+
+      <div id="ideasList" class="ideas-list"></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Made with love, poor planning, and probably a Greggs somewhere nearby.</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
